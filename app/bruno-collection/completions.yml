@@ -1,0 +1,27 @@
+info:
+    name: completions
+    type: http
+    seq: 1
+
+http:
+    method: POST
+    url: "{{base_url}}/v1/chat/completions"
+    body:
+        type: json
+        data: |-
+            {
+              "model": "openai/gpt-oss-20b",
+              "messages": [
+                {
+                  "role": "user",
+                  "content": "Hello!"
+                }
+              ]
+            }
+    auth: inherit
+
+settings:
+    encodeUrl: true
+    timeout: 0
+    followRedirects: true
+    maxRedirects: 5
