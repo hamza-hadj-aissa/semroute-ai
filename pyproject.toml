@@ -3,7 +3,8 @@ name = "semroute-ai"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
-requires-python = ">=3.14"
+# Changed from >=3.14 to >=3.12
+requires-python = ">=3.12, <3.13" 
 dependencies = [
     "fastapi>=0.139.2",
     "httpx>=0.28.1",
@@ -15,3 +16,14 @@ dependencies = [
     "sentence-transformers>=5.6.1",
     "uvicorn>=0.51.0",
 ]
+
+[tool.uv]
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }
+torchaudio = { index = "pytorch-cpu" }
