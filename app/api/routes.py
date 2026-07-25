@@ -16,6 +16,8 @@ from app.guardrails.scanner import scan_prompt
 from app.providers.ollama import call_local_model
 from app.router.complexity import evaluate_complexity
 from app.router.policy import ComplexityLevel
+from app.telemetry.metrics import (CACHE_HITS, CACHE_MISSES, EMBEDDING_LATENCY,
+                                   ROUTING_DECISIONS, SECURITY_BLOCKS)
 
 router = APIRouter()
 
@@ -35,6 +37,8 @@ async def chat_completions(
     if last_message:
         security_report = scan_prompt(last_message.content)
         if not security_report.is_safe:
+            SECURITY_BLOCKS.labels(
+                threat_type=security_report.threat_types[0]).inc()
             raise HTTPException(
                 status_code=403,
                 detail={
@@ -46,6 +50,7 @@ async def chat_completions(
         # Check for exact match in Redis cache
         exact_hit = await get_exact_cache(redis, last_message.content)
         if exact_hit:
+            CACHE_HITS.labels(cache_type="exact").inc()
             print(f"Exact cache hit for prompt: {last_message.content}")
             # Generate a new unique ID for the cached response
             exact_hit.id = f"chatcmpl-cached-exact-{uuid.uuid4().hex}"
@@ -53,11 +58,13 @@ async def chat_completions(
 
         semantic_hit = await get_semantic_cache(qdrant, last_message.content)
         if semantic_hit:
+            CACHE_HITS.labels(cache_type="semantic").inc()
             print(f"Semantic cache hit for prompt: {last_message.content}")
             # Generate a new unique ID for the cached response
             semantic_hit.id = f"chatcmpl-cached-semantic-{uuid.uuid4().hex}"
             return semantic_hit
 
+    CACHE_MISSES.inc()
     print(
         f"No cache hit for prompt: {last_message.content if last_message else 'N/A'}")
 
@@ -68,14 +75,18 @@ async def chat_completions(
         f"Routing decision for prompt: {last_message.content if last_message else 'N/A'} - Level: {decision.level}, Score: {decision.score}, Reason: {decision.reason}")
 
     response_obj = None
-
+    target_model = ""
     if decision.level == ComplexityLevel.LOW:
         # Route to local model (Ollama or vLLM)
-        response_obj = await call_local_model(request, settings.TINY_MODEL_NAME)
+        target_model = settings.TINY_MODEL_NAME
+        response_obj = await call_local_model(request, target_model)
     elif decision.level == ComplexityLevel.MEDIUM:
         # Route to local model (Ollama or vLLM)
-        response_obj = await call_local_model(request, settings.SMALL_MODEL_NAME)
+        target_model = settings.SMALL_MODEL_NAME
+        response_obj = await call_local_model(request, target_model)
     else:
+        target_model = settings.GROQ_DEFAULT_MODEL
+        # Route to GROQ API for high complexity prompts
         async with httpx.AsyncClient() as client:
             try:
                 # Enforce server-side model selection by using the default model from settings
@@ -98,7 +109,7 @@ async def chat_completions(
                 response_obj = ChatCompletionResponse(
                     id=data.get("id", f"chatcmpl-{uuid.uuid4().hex}"),
                     created=int(time.time()),
-                    model=settings.GROQ_DEFAULT_MODEL,
+                    model=target_model,
                     choices=[
                         ChatCompletionResponseChoice(
                             index=choice["index"],
@@ -113,6 +124,11 @@ async def chat_completions(
             except httpx.HTTPStatusError as e:
                 raise HTTPException(
                     status_code=e.response.status_code, detail=e.response.text)
+
+    ROUTING_DECISIONS.labels(
+        complexity_level=decision.level.value,
+        destination_model=target_model
+    ).inc()
 
     # Save the response in both exact and semantic caches
     if last_message:
