@@ -81,6 +81,12 @@ async def chat_completions(
     if decision.level == ComplexityLevel.LOW or decision.level == ComplexityLevel.MEDIUM:
         # Route to local model (Ollama or vLLM)
         target_model = settings.TINY_MODEL_NAME if decision.level == ComplexityLevel.LOW else settings.SMALL_MODEL_NAME
+
+        ROUTING_DECISIONS.labels(
+            complexity_level=decision.level.value,
+            destination_model=target_model
+        ).inc()
+
         response_obj = await call_local_model(request, target_model)
 
         if last_message:
