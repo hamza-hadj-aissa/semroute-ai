@@ -9,7 +9,6 @@ class ChatMessage(BaseModel):
 
 
 class ChatCompletionRequest(BaseModel):
-    model: str = Field(default="openai/gpt-oss-20b")
     messages: List[ChatMessage]
     temperature: Optional[float] = 0.7
     stream: Optional[bool] = False
