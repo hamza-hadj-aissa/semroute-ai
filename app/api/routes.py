@@ -3,13 +3,15 @@ import uuid
 
 import httpx
 from fastapi import APIRouter, Depends, HTTPException
+from qdrant_client import AsyncQdrantClient
 from redis.asyncio import Redis
 
 from app.api.schemas import (ChatCompletionRequest, ChatCompletionResponse,
                              ChatCompletionResponseChoice, ChatMessage)
 from app.cache.redis_cache import get_exact_cache, set_exact_cache
+from app.cache.semantic_cache import get_semantic_cache, set_semantic_cache
 from app.core.config import settings
-from app.core.dependencies import get_redis
+from app.core.dependencies import get_qdrant, get_redis
 
 router = APIRouter()
 
@@ -18,6 +20,7 @@ router = APIRouter()
 async def chat_completions(
     request: ChatCompletionRequest,
     redis: Redis = Depends(get_redis),
+    qdrant: AsyncQdrantClient = Depends(get_qdrant)
 ):
     if not settings.GROQ_API_KEY:
         raise HTTPException(
@@ -27,11 +30,22 @@ async def chat_completions(
 
     if last_message:
         # Check for exact match in Redis cache
-        cached_response = await get_exact_cache(redis, last_message.content)
-        if cached_response:
+        exact_hit = await get_exact_cache(redis, last_message.content)
+        if exact_hit:
+            print(f"Exact cache hit for prompt: {last_message.content}")
             # Generate a new unique ID for the cached response
-            cached_response.id = f"chatcmpl-cached-exact-{uuid.uuid4().hex}"
-            return cached_response
+            exact_hit.id = f"chatcmpl-cached-exact-{uuid.uuid4().hex}"
+            return exact_hit
+
+        semantic_hit = await get_semantic_cache(qdrant, last_message.content)
+        if semantic_hit:
+            print(f"Semantic cache hit for prompt: {last_message.content}")
+            # Generate a new unique ID for the cached response
+            semantic_hit.id = f"chatcmpl-cached-semantic-{uuid.uuid4().hex}"
+            return semantic_hit
+
+    print(
+        f"No cache hit for prompt: {last_message.content if last_message else 'N/A'}")
 
     # No cache hit, proceed to call the LLM provider
     async with httpx.AsyncClient() as client:
@@ -69,10 +83,10 @@ async def chat_completions(
                 ]
             )
 
-            # Cache the response in Redis for exact match
+            # Save the response in both exact and semantic caches
             if last_message:
                 await set_exact_cache(redis, last_message.content, response_obj)
-
+                await set_semantic_cache(qdrant, last_message.content, response_obj)
             return response_obj
         except httpx.HTTPStatusError as e:
             raise HTTPException(
