@@ -12,6 +12,9 @@ from app.cache.redis_cache import get_exact_cache, set_exact_cache
 from app.cache.semantic_cache import get_semantic_cache, set_semantic_cache
 from app.core.config import settings
 from app.core.dependencies import get_qdrant, get_redis
+from app.providers.ollama import call_local_model
+from app.router.complexity import evaluate_complexity
+from app.router.policy import ComplexityLevel
 
 router = APIRouter()
 
@@ -47,47 +50,61 @@ async def chat_completions(
     print(
         f"No cache hit for prompt: {last_message.content if last_message else 'N/A'}")
 
-    # No cache hit, proceed to call the LLM provider
-    async with httpx.AsyncClient() as client:
-        try:
-            # Enforce server-side model selection by using the default model from settings
-            payload = {
-                **request.model_dump(exclude_none=True),
-                "model": settings.GROQ_DEFAULT_MODEL,
-            }
-            response = await client.post(
-                f"{settings.GROQ_BASE_URL}/chat/completions",
-                headers={
-                    "Authorization": f"Bearer {settings.GROQ_API_KEY}",
-                    "Content-Type": "application/json"
-                },
-                json=payload,
-                timeout=settings.LLM_TIMEOUT
-            )
-            response.raise_for_status()
-            data = response.json()
+    # No cache hit, proceed to route based on complexity evaluation
+    decision = evaluate_complexity(
+        last_message.content if last_message else "")
+    print(
+        f"Routing decision for prompt: {last_message.content if last_message else 'N/A'} - Level: {decision.level}, Score: {decision.score}, Reason: {decision.reason}")
 
-            response_obj = ChatCompletionResponse(
-                id=data.get("id", f"chatcmpl-{uuid.uuid4().hex}"),
-                created=int(time.time()),
-                model=settings.GROQ_DEFAULT_MODEL,
-                choices=[
-                    ChatCompletionResponseChoice(
-                        index=choice["index"],
-                        message=ChatMessage(
-                            role=choice["message"]["role"],
-                            content=choice["message"]["content"]
-                        ),
-                        finish_reason=choice.get("finish_reason", "stop")
-                    ) for choice in data.get("choices", [])
-                ]
-            )
+    response_obj = None
 
-            # Save the response in both exact and semantic caches
-            if last_message:
-                await set_exact_cache(redis, last_message.content, response_obj)
-                await set_semantic_cache(qdrant, last_message.content, response_obj)
-            return response_obj
-        except httpx.HTTPStatusError as e:
-            raise HTTPException(
-                status_code=e.response.status_code, detail=e.response.text)
+    if decision.level == ComplexityLevel.LOW:
+        # Route to local model (Ollama or vLLM)
+        response_obj = await call_local_model(request, settings.TINY_MODEL_NAME)
+    elif decision.level == ComplexityLevel.MEDIUM:
+        # Route to local model (Ollama or vLLM)
+        response_obj = await call_local_model(request, settings.SMALL_MODEL_NAME)
+    else:
+        async with httpx.AsyncClient() as client:
+            try:
+                # Enforce server-side model selection by using the default model from settings
+                payload = {
+                    **request.model_dump(exclude_none=True),
+                    "model": settings.GROQ_DEFAULT_MODEL,
+                }
+                response = await client.post(
+                    f"{settings.GROQ_BASE_URL}/chat/completions",
+                    headers={
+                        "Authorization": f"Bearer {settings.GROQ_API_KEY}",
+                        "Content-Type": "application/json"
+                    },
+                    json=payload,
+                    timeout=settings.LLM_TIMEOUT
+                )
+                response.raise_for_status()
+                data = response.json()
+
+                response_obj = ChatCompletionResponse(
+                    id=data.get("id", f"chatcmpl-{uuid.uuid4().hex}"),
+                    created=int(time.time()),
+                    model=settings.GROQ_DEFAULT_MODEL,
+                    choices=[
+                        ChatCompletionResponseChoice(
+                            index=choice["index"],
+                            message=ChatMessage(
+                                role=choice["message"]["role"],
+                                content=choice["message"]["content"]
+                            ),
+                            finish_reason=choice.get("finish_reason", "stop")
+                        ) for choice in data.get("choices", [])
+                    ]
+                )
+            except httpx.HTTPStatusError as e:
+                raise HTTPException(
+                    status_code=e.response.status_code, detail=e.response.text)
+
+    # Save the response in both exact and semantic caches
+    if last_message:
+        await set_exact_cache(redis, last_message.content, response_obj)
+        await set_semantic_cache(qdrant, last_message.content, response_obj)
+    return response_obj

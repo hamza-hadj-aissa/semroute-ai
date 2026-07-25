@@ -20,6 +20,9 @@ class Settings(BaseSettings):
     GROQ_BASE_URL: str = "https://api.groq.com/openai/v1"
     GROQ_DEFAULT_MODEL: str = "openai/gpt-oss-20b"
 
+    TINY_MODEL_NAME: str = "qwen:0.5b"
+    SMALL_MODEL_NAME: str = "qwen:3b"
+
     LLM_TIMEOUT: int = 30
     LLM_MAX_RETRIES: int = 3
 
