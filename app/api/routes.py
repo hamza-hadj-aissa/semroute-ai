@@ -12,6 +12,7 @@ from app.cache.redis_cache import get_exact_cache, set_exact_cache
 from app.cache.semantic_cache import get_semantic_cache, set_semantic_cache
 from app.core.config import settings
 from app.core.dependencies import get_qdrant, get_redis
+from app.guardrails.scanner import scan_prompt
 from app.providers.ollama import call_local_model
 from app.router.complexity import evaluate_complexity
 from app.router.policy import ComplexityLevel
@@ -32,6 +33,16 @@ async def chat_completions(
     last_message = request.messages[-1] if request.messages else ""
 
     if last_message:
+        security_report = scan_prompt(last_message.content)
+        if not security_report.is_safe:
+            raise HTTPException(
+                status_code=403,
+                detail={
+                    "error": "Prompt rejected due to security concerns.",
+                    "risk_score": security_report.risk_score,
+                    "threat_types": security_report.threat_types
+                }
+            )
         # Check for exact match in Redis cache
         exact_hit = await get_exact_cache(redis, last_message.content)
         if exact_hit:
