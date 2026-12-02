@@ -10,11 +10,10 @@ http:
         type: json
         data: |-
             {
-              "model": "openai/gpt-oss-20b",
               "messages": [
                 {
                   "role": "user",
-                  "content": "Hello!"
+                  "content": "What is the capital of France?"
                 }
               ]
             }
