@@ -8,18 +8,25 @@ ENV UV_PROJECT_ENVIRONMENT="/app/.venv"
 # Compile files to bytecode to improve startup time
 ENV UV_COMPILE_BYTECODE="1"
 
+# FIX 1: Disable uv progress bars to prevent Podman log hanging
+ENV UV_NO_PROGRESS="1"
+
 WORKDIR /app
 
 # Copy the dependency files
 COPY pyproject.toml uv.lock ./
 
-# Install dependencies 
-RUN uv sync --frozen --no-dev
-
+# Install dependencies (ignoring the app code for now since it's not copied yet)
+RUN uv sync --frozen --no-dev --no-install-project --quiet
 # Stage 2: Production Image
 FROM python:3.12-slim
 
 WORKDIR /app
+
+# FIX 2: Disable Hugging Face progress bars
+ENV HF_HUB_DISABLE_PROGRESS_BARS="1"
+# Ensure the model cache saves to a predictable directory inside the container
+ENV HF_HOME="/app/.cache/huggingface"
 
 # Copy the virtual environment from the builder stage
 COPY --from=builder /app/.venv /app/.venv

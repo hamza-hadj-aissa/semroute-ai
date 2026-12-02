@@ -1,0 +1,2018 @@
+{
+    "apiVersion": "dashboard.grafana.app/v2",
+    "kind": "Dashboard",
+    "metadata": {
+        "name": "semroute-observability",
+        "namespace": "default"
+    },
+    "spec": {
+        "annotations": [
+            {
+                "kind": "AnnotationQuery",
+                "spec": {
+                    "builtIn": true,
+                    "enable": true,
+                    "hide": true,
+                    "iconColor": "rgba(0, 211, 255, 1)",
+                    "name": "Annotations & Alerts",
+                    "query": {
+                        "datasource": { "name": "-- Grafana --" },
+                        "group": "grafana",
+                        "kind": "DataQuery",
+                        "spec": {},
+                        "version": "v0"
+                    }
+                }
+            }
+        ],
+        "cursorSync": "Crosshair",
+        "editable": true,
+        "elements": {
+            "stat-throughput": {
+                "kind": "Panel",
+                "spec": {
+                    "data": {
+                        "kind": "QueryGroup",
+                        "spec": {
+                            "queries": [
+                                {
+                                    "kind": "PanelQuery",
+                                    "spec": {
+                                        "hidden": false,
+                                        "query": {
+                                            "datasource": {
+                                                "name": "PBFA97CFB590B2093"
+                                            },
+                                            "group": "prometheus",
+                                            "kind": "DataQuery",
+                                            "spec": {
+                                                "editorMode": "code",
+                                                "expr": "sum(rate(http_requests_total[5m]))",
+                                                "legendFormat": "req/s",
+                                                "range": true
+                                            },
+                                            "version": "v0"
+                                        },
+                                        "refId": "A"
+                                    }
+                                }
+                            ],
+                            "queryOptions": {},
+                            "transformations": []
+                        }
+                    },
+                    "description": "Total inbound request rate across /v1/chat/completions",
+                    "id": 1,
+                    "links": [],
+                    "title": "Request Throughput",
+                    "vizConfig": {
+                        "group": "stat",
+                        "kind": "VizConfig",
+                        "spec": {
+                            "fieldConfig": {
+                                "defaults": {
+                                    "color": { "mode": "thresholds" },
+                                    "thresholds": {
+                                        "mode": "absolute",
+                                        "steps": [
+                                            { "color": "green", "value": 0 }
+                                        ]
+                                    },
+                                    "unit": "reqps"
+                                },
+                                "overrides": []
+                            },
+                            "options": {
+                                "colorMode": "value",
+                                "graphMode": "area",
+                                "justifyMode": "auto",
+                                "orientation": "auto",
+                                "reduceOptions": {
+                                    "calcs": ["lastNotNull"],
+                                    "fields": "",
+                                    "values": false
+                                },
+                                "textMode": "auto"
+                            }
+                        },
+                        "version": "13.1.1"
+                    }
+                }
+            },
+            "stat-cache-hit-ratio": {
+                "kind": "Panel",
+                "spec": {
+                    "data": {
+                        "kind": "QueryGroup",
+                        "spec": {
+                            "queries": [
+                                {
+                                    "kind": "PanelQuery",
+                                    "spec": {
+                                        "hidden": false,
+                                        "query": {
+                                            "datasource": {
+                                                "name": "PBFA97CFB590B2093"
+                                            },
+                                            "group": "prometheus",
+                                            "kind": "DataQuery",
+                                            "spec": {
+                                                "editorMode": "code",
+                                                "expr": "100 * sum(rate(semroute_cache_hits_total[5m])) / (sum(rate(semroute_cache_hits_total[5m])) + sum(rate(semroute_cache_misses_total[5m])))",
+                                                "legendFormat": "Cache Hit %",
+                                                "range": true
+                                            },
+                                            "version": "v0"
+                                        },
+                                        "refId": "A"
+                                    }
+                                }
+                            ],
+                            "queryOptions": {},
+                            "transformations": []
+                        }
+                    },
+                    "description": "Combined exact + semantic cache hit ratio",
+                    "id": 2,
+                    "links": [],
+                    "title": "Cache Hit Ratio",
+                    "vizConfig": {
+                        "group": "stat",
+                        "kind": "VizConfig",
+                        "spec": {
+                            "fieldConfig": {
+                                "defaults": {
+                                    "color": { "mode": "thresholds" },
+                                    "max": 100,
+                                    "min": 0,
+                                    "thresholds": {
+                                        "mode": "absolute",
+                                        "steps": [
+                                            { "color": "red", "value": 0 },
+                                            { "color": "yellow", "value": 30 },
+                                            { "color": "green", "value": 60 }
+                                        ]
+                                    },
+                                    "unit": "percent"
+                                },
+                                "overrides": []
+                            },
+                            "options": {
+                                "colorMode": "background",
+                                "graphMode": "area",
+                                "justifyMode": "auto",
+                                "orientation": "auto",
+                                "reduceOptions": {
+                                    "calcs": ["lastNotNull"],
+                                    "fields": "",
+                                    "values": false
+                                },
+                                "textMode": "auto"
+                            }
+                        },
+                        "version": "13.1.1"
+                    }
+                }
+            },
+            "stat-security-blocks": {
+                "kind": "Panel",
+                "spec": {
+                    "data": {
+                        "kind": "QueryGroup",
+                        "spec": {
+                            "queries": [
+                                {
+                                    "kind": "PanelQuery",
+                                    "spec": {
+                                        "hidden": false,
+                                        "query": {
+                                            "datasource": {
+                                                "name": "PBFA97CFB590B2093"
+                                            },
+                                            "group": "prometheus",
+                                            "kind": "DataQuery",
+                                            "spec": {
+                                                "editorMode": "code",
+                                                "expr": "sum(rate(semroute_security_blocks_total[5m]))",
+                                                "legendFormat": "blocks/s",
+                                                "range": true
+                                            },
+                                            "version": "v0"
+                                        },
+                                        "refId": "A"
+                                    }
+                                }
+                            ],
+                            "queryOptions": {},
+                            "transformations": []
+                        }
+                    },
+                    "description": "Prompts rejected by scan_prompt() guardrails, 403 responses",
+                    "id": 3,
+                    "links": [],
+                    "title": "Security Block Rate",
+                    "vizConfig": {
+                        "group": "stat",
+                        "kind": "VizConfig",
+                        "spec": {
+                            "fieldConfig": {
+                                "defaults": {
+                                    "color": { "mode": "thresholds" },
+                                    "thresholds": {
+                                        "mode": "absolute",
+                                        "steps": [
+                                            { "color": "green", "value": 0 },
+                                            { "color": "orange", "value": 0.5 },
+                                            { "color": "red", "value": 2 }
+                                        ]
+                                    },
+                                    "unit": "reqps"
+                                },
+                                "overrides": []
+                            },
+                            "options": {
+                                "colorMode": "value",
+                                "graphMode": "area",
+                                "justifyMode": "auto",
+                                "orientation": "auto",
+                                "reduceOptions": {
+                                    "calcs": ["lastNotNull"],
+                                    "fields": "",
+                                    "values": false
+                                },
+                                "textMode": "auto"
+                            }
+                        },
+                        "version": "13.1.1"
+                    }
+                }
+            },
+            "stat-error-rate": {
+                "kind": "Panel",
+                "spec": {
+                    "data": {
+                        "kind": "QueryGroup",
+                        "spec": {
+                            "queries": [
+                                {
+                                    "kind": "PanelQuery",
+                                    "spec": {
+                                        "hidden": false,
+                                        "query": {
+                                            "datasource": {
+                                                "name": "PBFA97CFB590B2093"
+                                            },
+                                            "group": "prometheus",
+                                            "kind": "DataQuery",
+                                            "spec": {
+                                                "editorMode": "code",
+                                                "expr": "100 * sum(rate(http_requests_total{status=~\"5..\"}[5m])) / sum(rate(http_requests_total[5m]))",
+                                                "legendFormat": "Error %",
+                                                "range": true
+                                            },
+                                            "version": "v0"
+                                        },
+                                        "refId": "A"
+                                    }
+                                }
+                            ],
+                            "queryOptions": {},
+                            "transformations": []
+                        }
+                    },
+                    "description": "5xx rate, mostly GROQ upstream failures (httpx.HTTPStatusError)",
+                    "id": 4,
+                    "links": [],
+                    "title": "5xx Error Rate",
+                    "vizConfig": {
+                        "group": "stat",
+                        "kind": "VizConfig",
+                        "spec": {
+                            "fieldConfig": {
+                                "defaults": {
+                                    "color": { "mode": "thresholds" },
+                                    "max": 100,
+                                    "min": 0,
+                                    "thresholds": {
+                                        "mode": "absolute",
+                                        "steps": [
+                                            { "color": "green", "value": 0 },
+                                            { "color": "orange", "value": 1 },
+                                            { "color": "red", "value": 5 }
+                                        ]
+                                    },
+                                    "unit": "percent"
+                                },
+                                "overrides": []
+                            },
+                            "options": {
+                                "colorMode": "background",
+                                "graphMode": "area",
+                                "justifyMode": "auto",
+                                "orientation": "auto",
+                                "reduceOptions": {
+                                    "calcs": ["lastNotNull"],
+                                    "fields": "",
+                                    "values": false
+                                },
+                                "textMode": "auto"
+                            }
+                        },
+                        "version": "13.1.1"
+                    }
+                }
+            },
+            "panel-throughput": {
+                "kind": "Panel",
+                "spec": {
+                    "data": {
+                        "kind": "QueryGroup",
+                        "spec": {
+                            "queries": [
+                                {
+                                    "kind": "PanelQuery",
+                                    "spec": {
+                                        "hidden": false,
+                                        "query": {
+                                            "datasource": {
+                                                "name": "PBFA97CFB590B2093"
+                                            },
+                                            "group": "prometheus",
+                                            "kind": "DataQuery",
+                                            "spec": {
+                                                "editorMode": "code",
+                                                "expr": "sum by (status) (rate(http_requests_total[1m]))",
+                                                "legendFormat": "{{status}}",
+                                                "range": true
+                                            },
+                                            "version": "v0"
+                                        },
+                                        "refId": "A"
+                                    }
+                                }
+                            ],
+                            "queryOptions": {},
+                            "transformations": []
+                        }
+                    },
+                    "description": "Requests/sec broken down by HTTP status class",
+                    "id": 5,
+                    "links": [],
+                    "title": "Request Throughput by Status",
+                    "vizConfig": {
+                        "group": "timeseries",
+                        "kind": "VizConfig",
+                        "spec": {
+                            "fieldConfig": {
+                                "defaults": {
+                                    "color": { "mode": "palette-classic" },
+                                    "custom": {
+                                        "drawStyle": "line",
+                                        "fillOpacity": 15,
+                                        "lineWidth": 2,
+                                        "showPoints": "never",
+                                        "stacking": {
+                                            "group": "A",
+                                            "mode": "normal"
+                                        }
+                                    },
+                                    "unit": "reqps"
+                                },
+                                "overrides": []
+                            },
+                            "options": {
+                                "legend": {
+                                    "calcs": ["mean", "max"],
+                                    "displayMode": "table",
+                                    "placement": "bottom",
+                                    "showLegend": true
+                                },
+                                "tooltip": { "mode": "multi", "sort": "desc" }
+                            }
+                        },
+                        "version": "13.1.1"
+                    }
+                }
+            },
+            "panel-latency": {
+                "kind": "Panel",
+                "spec": {
+                    "data": {
+                        "kind": "QueryGroup",
+                        "spec": {
+                            "queries": [
+                                {
+                                    "kind": "PanelQuery",
+                                    "spec": {
+                                        "hidden": false,
+                                        "query": {
+                                            "datasource": {
+                                                "name": "PBFA97CFB590B2093"
+                                            },
+                                            "group": "prometheus",
+                                            "kind": "DataQuery",
+                                            "spec": {
+                                                "editorMode": "code",
+                                                "expr": "histogram_quantile(0.50, sum(rate(http_request_duration_seconds_bucket[5m])) by (le))",
+                                                "legendFormat": "P50",
+                                                "range": true
+                                            },
+                                            "version": "v0"
+                                        },
+                                        "refId": "A"
+                                    }
+                                },
+                                {
+                                    "kind": "PanelQuery",
+                                    "spec": {
+                                        "hidden": false,
+                                        "query": {
+                                            "datasource": {
+                                                "name": "PBFA97CFB590B2093"
+                                            },
+                                            "group": "prometheus",
+                                            "kind": "DataQuery",
+                                            "spec": {
+                                                "editorMode": "code",
+                                                "expr": "histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket[5m])) by (le))",
+                                                "legendFormat": "P95",
+                                                "range": true
+                                            },
+                                            "version": "v0"
+                                        },
+                                        "refId": "B"
+                                    }
+                                },
+                                {
+                                    "kind": "PanelQuery",
+                                    "spec": {
+                                        "hidden": false,
+                                        "query": {
+                                            "datasource": {
+                                                "name": "PBFA97CFB590B2093"
+                                            },
+                                            "group": "prometheus",
+                                            "kind": "DataQuery",
+                                            "spec": {
+                                                "editorMode": "code",
+                                                "expr": "histogram_quantile(0.99, sum(rate(http_request_duration_seconds_bucket[5m])) by (le))",
+                                                "legendFormat": "P99",
+                                                "range": true
+                                            },
+                                            "version": "v0"
+                                        },
+                                        "refId": "C"
+                                    }
+                                }
+                            ],
+                            "queryOptions": {},
+                            "transformations": []
+                        }
+                    },
+                    "description": "End-to-end request latency percentiles (includes cache lookup, routing, upstream call)",
+                    "id": 6,
+                    "links": [],
+                    "title": "Request Latency (P50 / P95 / P99)",
+                    "vizConfig": {
+                        "group": "timeseries",
+                        "kind": "VizConfig",
+                        "spec": {
+                            "fieldConfig": {
+                                "defaults": {
+                                    "color": { "mode": "palette-classic" },
+                                    "custom": {
+                                        "drawStyle": "line",
+                                        "fillOpacity": 10,
+                                        "lineWidth": 2,
+                                        "showPoints": "never",
+                                        "thresholdsStyle": { "mode": "line" }
+                                    },
+                                    "thresholds": {
+                                        "mode": "absolute",
+                                        "steps": [
+                                            { "color": "green", "value": 0 },
+                                            { "color": "yellow", "value": 0.5 },
+                                            { "color": "orange", "value": 1 },
+                                            { "color": "red", "value": 2 }
+                                        ]
+                                    },
+                                    "unit": "s"
+                                },
+                                "overrides": []
+                            },
+                            "options": {
+                                "legend": {
+                                    "calcs": ["mean", "max"],
+                                    "displayMode": "table",
+                                    "placement": "bottom",
+                                    "showLegend": true
+                                },
+                                "tooltip": { "mode": "multi", "sort": "desc" }
+                            }
+                        },
+                        "version": "13.1.1"
+                    }
+                }
+            },
+            "panel-cache-hitsmiss": {
+                "kind": "Panel",
+                "spec": {
+                    "data": {
+                        "kind": "QueryGroup",
+                        "spec": {
+                            "queries": [
+                                {
+                                    "kind": "PanelQuery",
+                                    "spec": {
+                                        "hidden": false,
+                                        "query": {
+                                            "datasource": {
+                                                "name": "PBFA97CFB590B2093"
+                                            },
+                                            "group": "prometheus",
+                                            "kind": "DataQuery",
+                                            "spec": {
+                                                "editorMode": "code",
+                                                "expr": "sum by (cache_type) (rate(semroute_cache_hits_total[5m]))",
+                                                "legendFormat": "{{cache_type}} hit",
+                                                "range": true
+                                            },
+                                            "version": "v0"
+                                        },
+                                        "refId": "A"
+                                    }
+                                },
+                                {
+                                    "kind": "PanelQuery",
+                                    "spec": {
+                                        "hidden": false,
+                                        "query": {
+                                            "datasource": {
+                                                "name": "PBFA97CFB590B2093"
+                                            },
+                                            "group": "prometheus",
+                                            "kind": "DataQuery",
+                                            "spec": {
+                                                "editorMode": "code",
+                                                "expr": "rate(semroute_cache_misses_total[5m])",
+                                                "legendFormat": "miss",
+                                                "range": true
+                                            },
+                                            "version": "v0"
+                                        },
+                                        "refId": "B"
+                                    }
+                                }
+                            ],
+                            "queryOptions": {},
+                            "transformations": []
+                        }
+                    },
+                    "description": "Exact-match Redis hits, semantic Qdrant hits, and misses",
+                    "id": 7,
+                    "links": [],
+                    "title": "Cache Hits vs Misses",
+                    "vizConfig": {
+                        "group": "timeseries",
+                        "kind": "VizConfig",
+                        "spec": {
+                            "fieldConfig": {
+                                "defaults": {
+                                    "color": { "mode": "palette-classic" },
+                                    "custom": {
+                                        "drawStyle": "line",
+                                        "fillOpacity": 20,
+                                        "lineWidth": 2,
+                                        "showPoints": "never",
+                                        "stacking": {
+                                            "group": "A",
+                                            "mode": "normal"
+                                        }
+                                    },
+                                    "unit": "reqps"
+                                },
+                                "overrides": []
+                            },
+                            "options": {
+                                "legend": {
+                                    "calcs": [],
+                                    "displayMode": "list",
+                                    "placement": "bottom",
+                                    "showLegend": true
+                                },
+                                "tooltip": { "mode": "multi", "sort": "desc" }
+                            }
+                        },
+                        "version": "13.1.1"
+                    }
+                }
+            },
+            "panel-cache-ratio-trend": {
+                "kind": "Panel",
+                "spec": {
+                    "data": {
+                        "kind": "QueryGroup",
+                        "spec": {
+                            "queries": [
+                                {
+                                    "kind": "PanelQuery",
+                                    "spec": {
+                                        "hidden": false,
+                                        "query": {
+                                            "datasource": {
+                                                "name": "PBFA97CFB590B2093"
+                                            },
+                                            "group": "prometheus",
+                                            "kind": "DataQuery",
+                                            "spec": {
+                                                "editorMode": "code",
+                                                "expr": "100 * sum(rate(semroute_cache_hits_total{cache_type=\"exact\"}[5m])) / (sum(rate(semroute_cache_hits_total[5m])) + sum(rate(semroute_cache_misses_total[5m])))",
+                                                "legendFormat": "Exact %",
+                                                "range": true
+                                            },
+                                            "version": "v0"
+                                        },
+                                        "refId": "A"
+                                    }
+                                },
+                                {
+                                    "kind": "PanelQuery",
+                                    "spec": {
+                                        "hidden": false,
+                                        "query": {
+                                            "datasource": {
+                                                "name": "PBFA97CFB590B2093"
+                                            },
+                                            "group": "prometheus",
+                                            "kind": "DataQuery",
+                                            "spec": {
+                                                "editorMode": "code",
+                                                "expr": "100 * sum(rate(semroute_cache_hits_total{cache_type=\"semantic\"}[5m])) / (sum(rate(semroute_cache_hits_total[5m])) + sum(rate(semroute_cache_misses_total[5m])))",
+                                                "legendFormat": "Semantic %",
+                                                "range": true
+                                            },
+                                            "version": "v0"
+                                        },
+                                        "refId": "B"
+                                    }
+                                }
+                            ],
+                            "queryOptions": {},
+                            "transformations": []
+                        }
+                    },
+                    "description": "Share of total requests served by each cache tier over time",
+                    "id": 8,
+                    "links": [],
+                    "title": "Cache Hit Ratio Trend by Tier",
+                    "vizConfig": {
+                        "group": "timeseries",
+                        "kind": "VizConfig",
+                        "spec": {
+                            "fieldConfig": {
+                                "defaults": {
+                                    "color": { "mode": "palette-classic" },
+                                    "custom": {
+                                        "drawStyle": "line",
+                                        "fillOpacity": 30,
+                                        "lineWidth": 1,
+                                        "showPoints": "never",
+                                        "stacking": {
+                                            "group": "A",
+                                            "mode": "normal"
+                                        }
+                                    },
+                                    "max": 100,
+                                    "min": 0,
+                                    "unit": "percent"
+                                },
+                                "overrides": []
+                            },
+                            "options": {
+                                "legend": {
+                                    "calcs": [],
+                                    "displayMode": "list",
+                                    "placement": "bottom",
+                                    "showLegend": true
+                                },
+                                "tooltip": { "mode": "multi", "sort": "desc" }
+                            }
+                        },
+                        "version": "13.1.1"
+                    }
+                }
+            },
+            "panel-cache-pie": {
+                "kind": "Panel",
+                "spec": {
+                    "data": {
+                        "kind": "QueryGroup",
+                        "spec": {
+                            "queries": [
+                                {
+                                    "kind": "PanelQuery",
+                                    "spec": {
+                                        "hidden": false,
+                                        "query": {
+                                            "datasource": {
+                                                "name": "PBFA97CFB590B2093"
+                                            },
+                                            "group": "prometheus",
+                                            "kind": "DataQuery",
+                                            "spec": {
+                                                "editorMode": "code",
+                                                "expr": "sum by (cache_type) (increase(semroute_cache_hits_total[1h]))",
+                                                "legendFormat": "{{cache_type}}",
+                                                "range": true
+                                            },
+                                            "version": "v0"
+                                        },
+                                        "refId": "A"
+                                    }
+                                },
+                                {
+                                    "kind": "PanelQuery",
+                                    "spec": {
+                                        "hidden": false,
+                                        "query": {
+                                            "datasource": {
+                                                "name": "PBFA97CFB590B2093"
+                                            },
+                                            "group": "prometheus",
+                                            "kind": "DataQuery",
+                                            "spec": {
+                                                "editorMode": "code",
+                                                "expr": "increase(semroute_cache_misses_total[1h])",
+                                                "legendFormat": "miss",
+                                                "range": true
+                                            },
+                                            "version": "v0"
+                                        },
+                                        "refId": "B"
+                                    }
+                                }
+                            ],
+                            "queryOptions": {},
+                            "transformations": []
+                        }
+                    },
+                    "description": "Distribution of exact vs semantic vs miss over the last hour",
+                    "id": 9,
+                    "links": [],
+                    "title": "Cache Outcome Breakdown (1h)",
+                    "vizConfig": {
+                        "group": "piechart",
+                        "kind": "VizConfig",
+                        "spec": {
+                            "fieldConfig": {
+                                "defaults": {
+                                    "color": { "mode": "palette-classic" }
+                                },
+                                "overrides": []
+                            },
+                            "options": {
+                                "legend": {
+                                    "displayMode": "list",
+                                    "placement": "right",
+                                    "showLegend": true
+                                },
+                                "pieType": "donut",
+                                "reduceOptions": {
+                                    "calcs": ["lastNotNull"],
+                                    "fields": "",
+                                    "values": false
+                                },
+                                "tooltip": { "mode": "single" }
+                            }
+                        },
+                        "version": "13.1.1"
+                    }
+                }
+            },
+            "panel-embedding-latency": {
+                "kind": "Panel",
+                "spec": {
+                    "data": {
+                        "kind": "QueryGroup",
+                        "spec": {
+                            "queries": [
+                                {
+                                    "kind": "PanelQuery",
+                                    "spec": {
+                                        "hidden": false,
+                                        "query": {
+                                            "datasource": {
+                                                "name": "PBFA97CFB590B2093"
+                                            },
+                                            "group": "prometheus",
+                                            "kind": "DataQuery",
+                                            "spec": {
+                                                "editorMode": "code",
+                                                "expr": "histogram_quantile(0.50, sum(rate(semroute_embedding_generation_seconds_bucket[5m])) by (le))",
+                                                "legendFormat": "P50",
+                                                "range": true
+                                            },
+                                            "version": "v0"
+                                        },
+                                        "refId": "A"
+                                    }
+                                },
+                                {
+                                    "kind": "PanelQuery",
+                                    "spec": {
+                                        "hidden": false,
+                                        "query": {
+                                            "datasource": {
+                                                "name": "PBFA97CFB590B2093"
+                                            },
+                                            "group": "prometheus",
+                                            "kind": "DataQuery",
+                                            "spec": {
+                                                "editorMode": "code",
+                                                "expr": "histogram_quantile(0.95, sum(rate(semroute_embedding_generation_seconds_bucket[5m])) by (le))",
+                                                "legendFormat": "P95",
+                                                "range": true
+                                            },
+                                            "version": "v0"
+                                        },
+                                        "refId": "B"
+                                    }
+                                }
+                            ],
+                            "queryOptions": {},
+                            "transformations": []
+                        }
+                    },
+                    "description": "Time spent generating embeddings for the semantic (Qdrant) cache lookup",
+                    "id": 10,
+                    "links": [],
+                    "title": "Semantic Cache Embedding Latency",
+                    "vizConfig": {
+                        "group": "timeseries",
+                        "kind": "VizConfig",
+                        "spec": {
+                            "fieldConfig": {
+                                "defaults": {
+                                    "color": { "mode": "palette-classic" },
+                                    "custom": {
+                                        "drawStyle": "line",
+                                        "fillOpacity": 10,
+                                        "lineWidth": 2,
+                                        "showPoints": "never"
+                                    },
+                                    "unit": "s"
+                                },
+                                "overrides": []
+                            },
+                            "options": {
+                                "legend": {
+                                    "calcs": ["mean", "max"],
+                                    "displayMode": "table",
+                                    "placement": "bottom",
+                                    "showLegend": true
+                                },
+                                "tooltip": { "mode": "multi", "sort": "desc" }
+                            }
+                        },
+                        "version": "13.1.1"
+                    }
+                }
+            },
+            "panel-routing-complexity": {
+                "kind": "Panel",
+                "spec": {
+                    "data": {
+                        "kind": "QueryGroup",
+                        "spec": {
+                            "queries": [
+                                {
+                                    "kind": "PanelQuery",
+                                    "spec": {
+                                        "hidden": false,
+                                        "query": {
+                                            "datasource": {
+                                                "name": "PBFA97CFB590B2093"
+                                            },
+                                            "group": "prometheus",
+                                            "kind": "DataQuery",
+                                            "spec": {
+                                                "editorMode": "code",
+                                                "expr": "sum by (complexity_level) (rate(semroute_routing_decisions_total[5m]))",
+                                                "legendFormat": "{{complexity_level}}",
+                                                "range": true
+                                            },
+                                            "version": "v0"
+                                        },
+                                        "refId": "A"
+                                    }
+                                }
+                            ],
+                            "queryOptions": {},
+                            "transformations": []
+                        }
+                    },
+                    "description": "Rate of LOW / MEDIUM / HIGH complexity classifications from evaluate_complexity()",
+                    "id": 11,
+                    "links": [],
+                    "title": "Routing Decisions by Complexity Level",
+                    "vizConfig": {
+                        "group": "timeseries",
+                        "kind": "VizConfig",
+                        "spec": {
+                            "fieldConfig": {
+                                "defaults": {
+                                    "color": { "mode": "palette-classic" },
+                                    "custom": {
+                                        "drawStyle": "bars",
+                                        "fillOpacity": 60,
+                                        "lineWidth": 1,
+                                        "showPoints": "never",
+                                        "stacking": {
+                                            "group": "A",
+                                            "mode": "normal"
+                                        }
+                                    },
+                                    "unit": "reqps"
+                                },
+                                "overrides": []
+                            },
+                            "options": {
+                                "legend": {
+                                    "calcs": [],
+                                    "displayMode": "list",
+                                    "placement": "bottom",
+                                    "showLegend": true
+                                },
+                                "tooltip": { "mode": "multi", "sort": "desc" }
+                            }
+                        },
+                        "version": "13.1.1"
+                    }
+                }
+            },
+            "panel-model-pie": {
+                "kind": "Panel",
+                "spec": {
+                    "data": {
+                        "kind": "QueryGroup",
+                        "spec": {
+                            "queries": [
+                                {
+                                    "kind": "PanelQuery",
+                                    "spec": {
+                                        "hidden": false,
+                                        "query": {
+                                            "datasource": {
+                                                "name": "PBFA97CFB590B2093"
+                                            },
+                                            "group": "prometheus",
+                                            "kind": "DataQuery",
+                                            "spec": {
+                                                "editorMode": "code",
+                                                "expr": "sum by (destination_model) (increase(semroute_routing_decisions_total[1h]))",
+                                                "legendFormat": "__auto",
+                                                "range": true
+                                            },
+                                            "version": "v0"
+                                        },
+                                        "refId": "A"
+                                    }
+                                }
+                            ],
+                            "queryOptions": {},
+                            "transformations": []
+                        }
+                    },
+                    "description": "Which downstream model (tiny/small local, or GROQ) served each request",
+                    "id": 12,
+                    "links": [],
+                    "title": "Model Routing Breakdown (1h)",
+                    "vizConfig": {
+                        "group": "piechart",
+                        "kind": "VizConfig",
+                        "spec": {
+                            "fieldConfig": {
+                                "defaults": {
+                                    "color": { "mode": "palette-classic" }
+                                },
+                                "overrides": []
+                            },
+                            "options": {
+                                "legend": {
+                                    "displayMode": "list",
+                                    "placement": "right",
+                                    "showLegend": true
+                                },
+                                "pieType": "pie",
+                                "reduceOptions": {
+                                    "calcs": ["lastNotNull"],
+                                    "fields": "",
+                                    "values": false
+                                },
+                                "sort": "desc",
+                                "tooltip": { "mode": "single" }
+                            }
+                        },
+                        "version": "13.1.1"
+                    }
+                }
+            },
+            "panel-complexity-bar": {
+                "kind": "Panel",
+                "spec": {
+                    "data": {
+                        "kind": "QueryGroup",
+                        "spec": {
+                            "queries": [
+                                {
+                                    "kind": "PanelQuery",
+                                    "spec": {
+                                        "hidden": false,
+                                        "query": {
+                                            "datasource": {
+                                                "name": "PBFA97CFB590B2093"
+                                            },
+                                            "group": "prometheus",
+                                            "kind": "DataQuery",
+                                            "spec": {
+                                                "editorMode": "code",
+                                                "expr": "sum by (complexity_level) (increase(semroute_routing_decisions_total[1h]))",
+                                                "legendFormat": "{{complexity_level}}",
+                                                "range": true
+                                            },
+                                            "version": "v0"
+                                        },
+                                        "refId": "A"
+                                    }
+                                }
+                            ],
+                            "queryOptions": {},
+                            "transformations": []
+                        }
+                    },
+                    "description": "Total requests per complexity tier in the last hour",
+                    "id": 13,
+                    "links": [],
+                    "title": "Complexity Level Distribution (1h)",
+                    "vizConfig": {
+                        "group": "bargauge",
+                        "kind": "VizConfig",
+                        "spec": {
+                            "fieldConfig": {
+                                "defaults": {
+                                    "color": { "mode": "palette-classic" },
+                                    "thresholds": {
+                                        "mode": "absolute",
+                                        "steps": [
+                                            { "color": "blue", "value": 0 }
+                                        ]
+                                    }
+                                },
+                                "overrides": []
+                            },
+                            "options": {
+                                "displayMode": "gradient",
+                                "orientation": "horizontal",
+                                "reduceOptions": {
+                                    "calcs": ["lastNotNull"],
+                                    "fields": "",
+                                    "values": false
+                                },
+                                "showUnfilled": true
+                            }
+                        },
+                        "version": "13.1.1"
+                    }
+                }
+            },
+            "panel-security-rate": {
+                "kind": "Panel",
+                "spec": {
+                    "data": {
+                        "kind": "QueryGroup",
+                        "spec": {
+                            "queries": [
+                                {
+                                    "kind": "PanelQuery",
+                                    "spec": {
+                                        "hidden": false,
+                                        "query": {
+                                            "datasource": {
+                                                "name": "PBFA97CFB590B2093"
+                                            },
+                                            "group": "prometheus",
+                                            "kind": "DataQuery",
+                                            "spec": {
+                                                "editorMode": "code",
+                                                "expr": "sum by (threat_type) (rate(semroute_security_blocks_total[1m]))",
+                                                "legendFormat": "{{threat_type}}",
+                                                "range": true
+                                            },
+                                            "version": "v0"
+                                        },
+                                        "refId": "A"
+                                    }
+                                }
+                            ],
+                            "queryOptions": {},
+                            "transformations": []
+                        }
+                    },
+                    "description": "Guardrail rejections over time, split by detected threat type",
+                    "id": 14,
+                    "links": [],
+                    "title": "Security Blocks Rate by Threat Type",
+                    "vizConfig": {
+                        "group": "timeseries",
+                        "kind": "VizConfig",
+                        "spec": {
+                            "fieldConfig": {
+                                "defaults": {
+                                    "color": { "mode": "palette-classic" },
+                                    "custom": {
+                                        "drawStyle": "line",
+                                        "fillOpacity": 0,
+                                        "lineWidth": 1,
+                                        "pointSize": 5,
+                                        "showPoints": "auto"
+                                    },
+                                    "thresholds": {
+                                        "mode": "absolute",
+                                        "steps": [
+                                            { "color": "green", "value": 0 },
+                                            { "color": "red", "value": 2 }
+                                        ]
+                                    }
+                                },
+                                "overrides": []
+                            },
+                            "options": {
+                                "legend": {
+                                    "calcs": ["sum"],
+                                    "displayMode": "table",
+                                    "placement": "bottom",
+                                    "showLegend": true
+                                },
+                                "tooltip": { "mode": "multi", "sort": "desc" }
+                            }
+                        },
+                        "version": "13.1.1"
+                    }
+                }
+            },
+            "panel-security-threat-table": {
+                "kind": "Panel",
+                "spec": {
+                    "data": {
+                        "kind": "QueryGroup",
+                        "spec": {
+                            "queries": [
+                                {
+                                    "kind": "PanelQuery",
+                                    "spec": {
+                                        "hidden": false,
+                                        "query": {
+                                            "datasource": {
+                                                "name": "PBFA97CFB590B2093"
+                                            },
+                                            "group": "prometheus",
+                                            "kind": "DataQuery",
+                                            "spec": {
+                                                "editorMode": "code",
+                                                "expr": "topk(10, sum by (threat_type) (increase(semroute_security_blocks_total[24h])))",
+                                                "instant": true,
+                                                "legendFormat": "__auto",
+                                                "range": false
+                                            },
+                                            "version": "v0"
+                                        },
+                                        "refId": "A"
+                                    }
+                                }
+                            ],
+                            "queryOptions": {},
+                            "transformations": []
+                        }
+                    },
+                    "description": "Top threat categories blocked in the last 24h",
+                    "id": 15,
+                    "links": [],
+                    "title": "Top Threat Types (24h)",
+                    "vizConfig": {
+                        "group": "table",
+                        "kind": "VizConfig",
+                        "spec": {
+                            "fieldConfig": {
+                                "defaults": {
+                                    "color": { "mode": "thresholds" },
+                                    "custom": {
+                                        "align": "auto",
+                                        "cellOptions": { "type": "auto" }
+                                    }
+                                },
+                                "overrides": []
+                            },
+                            "options": {
+                                "cellHeight": "sm",
+                                "showHeader": true
+                            }
+                        },
+                        "version": "13.1.1"
+                    }
+                }
+            },
+            "panel-http-errors": {
+                "kind": "Panel",
+                "spec": {
+                    "data": {
+                        "kind": "QueryGroup",
+                        "spec": {
+                            "queries": [
+                                {
+                                    "kind": "PanelQuery",
+                                    "spec": {
+                                        "hidden": false,
+                                        "query": {
+                                            "datasource": {
+                                                "name": "PBFA97CFB590B2093"
+                                            },
+                                            "group": "prometheus",
+                                            "kind": "DataQuery",
+                                            "spec": {
+                                                "editorMode": "code",
+                                                "expr": "sum by (status) (rate(http_requests_total{status=~\"4..|5..\"}[5m]))",
+                                                "legendFormat": "{{status}}",
+                                                "range": true
+                                            },
+                                            "version": "v0"
+                                        },
+                                        "refId": "A"
+                                    }
+                                }
+                            ],
+                            "queryOptions": {},
+                            "transformations": []
+                        }
+                    },
+                    "description": "4xx (client / 403 guardrail) and 5xx (upstream GROQ failure, HTTPStatusError) responses over time",
+                    "id": 16,
+                    "links": [],
+                    "title": "HTTP Error Rate by Status Code",
+                    "vizConfig": {
+                        "group": "timeseries",
+                        "kind": "VizConfig",
+                        "spec": {
+                            "fieldConfig": {
+                                "defaults": {
+                                    "color": { "mode": "palette-classic" },
+                                    "custom": {
+                                        "drawStyle": "bars",
+                                        "fillOpacity": 40,
+                                        "lineWidth": 1,
+                                        "stacking": {
+                                            "group": "A",
+                                            "mode": "normal"
+                                        }
+                                    },
+                                    "unit": "reqps"
+                                },
+                                "overrides": [
+                                    {
+                                        "matcher": {
+                                            "id": "byRegexp",
+                                            "options": "5.."
+                                        },
+                                        "properties": [
+                                            {
+                                                "id": "color",
+                                                "value": {
+                                                    "fixedColor": "red",
+                                                    "mode": "fixed"
+                                                }
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "matcher": {
+                                            "id": "byRegexp",
+                                            "options": "4.."
+                                        },
+                                        "properties": [
+                                            {
+                                                "id": "color",
+                                                "value": {
+                                                    "fixedColor": "orange",
+                                                    "mode": "fixed"
+                                                }
+                                            }
+                                        ]
+                                    }
+                                ]
+                            },
+                            "options": {
+                                "legend": {
+                                    "calcs": ["sum"],
+                                    "displayMode": "table",
+                                    "placement": "bottom",
+                                    "showLegend": true
+                                },
+                                "tooltip": { "mode": "multi", "sort": "desc" }
+                            }
+                        },
+                        "version": "13.1.1"
+                    }
+                }
+            },
+            "panel-upstream-latency": {
+                "kind": "Panel",
+                "spec": {
+                    "data": {
+                        "kind": "QueryGroup",
+                        "spec": {
+                            "queries": [
+                                {
+                                    "kind": "PanelQuery",
+                                    "spec": {
+                                        "hidden": false,
+                                        "query": {
+                                            "datasource": {
+                                                "name": "PBFA97CFB590B2093"
+                                            },
+                                            "group": "prometheus",
+                                            "kind": "DataQuery",
+                                            "spec": {
+                                                "editorMode": "code",
+                                                "expr": "histogram_quantile(0.50, sum by (le, provider) (rate(semroute_llm_request_duration_seconds_bucket[5m])))",
+                                                "legendFormat": "{{provider}} P50",
+                                                "range": true
+                                            },
+                                            "version": "v0"
+                                        },
+                                        "refId": "A"
+                                    }
+                                },
+                                {
+                                    "kind": "PanelQuery",
+                                    "spec": {
+                                        "hidden": false,
+                                        "query": {
+                                            "datasource": {
+                                                "name": "PBFA97CFB590B2093"
+                                            },
+                                            "group": "prometheus",
+                                            "kind": "DataQuery",
+                                            "spec": {
+                                                "editorMode": "code",
+                                                "expr": "histogram_quantile(0.95, sum by (le, provider) (rate(semroute_llm_request_duration_seconds_bucket[5m])))",
+                                                "legendFormat": "{{provider}} P95",
+                                                "range": true
+                                            },
+                                            "version": "v0"
+                                        },
+                                        "refId": "B"
+                                    }
+                                }
+                            ],
+                            "queryOptions": {},
+                            "transformations": []
+                        }
+                    },
+                    "description": "Time spent in the upstream model call itself (Ollama vs GROQ), isolated from cache/guardrail overhead. Compare against the overall Request Latency panel to see how much time the proxy itself adds.",
+                    "id": 17,
+                    "links": [],
+                    "title": "Upstream Provider Latency (Ollama vs GROQ)",
+                    "vizConfig": {
+                        "group": "timeseries",
+                        "kind": "VizConfig",
+                        "spec": {
+                            "fieldConfig": {
+                                "defaults": {
+                                    "color": { "mode": "palette-classic" },
+                                    "custom": {
+                                        "drawStyle": "line",
+                                        "fillOpacity": 10,
+                                        "lineWidth": 2,
+                                        "showPoints": "never"
+                                    },
+                                    "unit": "s"
+                                },
+                                "overrides": []
+                            },
+                            "options": {
+                                "legend": {
+                                    "calcs": ["mean", "max"],
+                                    "displayMode": "table",
+                                    "placement": "bottom",
+                                    "showLegend": true
+                                },
+                                "tooltip": { "mode": "multi", "sort": "desc" }
+                            }
+                        },
+                        "version": "13.1.1"
+                    }
+                }
+            },
+            "panel-upstream-errors": {
+                "kind": "Panel",
+                "spec": {
+                    "data": {
+                        "kind": "QueryGroup",
+                        "spec": {
+                            "queries": [
+                                {
+                                    "kind": "PanelQuery",
+                                    "spec": {
+                                        "hidden": false,
+                                        "query": {
+                                            "datasource": {
+                                                "name": "PBFA97CFB590B2093"
+                                            },
+                                            "group": "prometheus",
+                                            "kind": "DataQuery",
+                                            "spec": {
+                                                "editorMode": "code",
+                                                "expr": "sum by (provider, status_code) (rate(semroute_llm_request_errors_total[5m]))",
+                                                "legendFormat": "{{provider}} / {{status_code}}",
+                                                "range": true
+                                            },
+                                            "version": "v0"
+                                        },
+                                        "refId": "A"
+                                    }
+                                }
+                            ],
+                            "queryOptions": {},
+                            "transformations": []
+                        }
+                    },
+                    "description": "Upstream failures such as Ollama 404 (model not pulled / name mismatch) or GROQ 429/5xx, now caught and labeled instead of surfacing as an unhandled 500.",
+                    "id": 18,
+                    "links": [],
+                    "title": "Upstream Provider Errors (Ollama / GROQ)",
+                    "vizConfig": {
+                        "group": "timeseries",
+                        "kind": "VizConfig",
+                        "spec": {
+                            "fieldConfig": {
+                                "defaults": {
+                                    "color": { "mode": "palette-classic" },
+                                    "custom": {
+                                        "drawStyle": "bars",
+                                        "fillOpacity": 50,
+                                        "lineWidth": 1,
+                                        "stacking": {
+                                            "group": "A",
+                                            "mode": "normal"
+                                        }
+                                    },
+                                    "thresholds": {
+                                        "mode": "absolute",
+                                        "steps": [
+                                            { "color": "green", "value": 0 },
+                                            { "color": "red", "value": 0.1 }
+                                        ]
+                                    },
+                                    "unit": "reqps"
+                                },
+                                "overrides": []
+                            },
+                            "options": {
+                                "legend": {
+                                    "calcs": ["sum"],
+                                    "displayMode": "table",
+                                    "placement": "bottom",
+                                    "showLegend": true
+                                },
+                                "tooltip": { "mode": "multi", "sort": "desc" }
+                            }
+                        },
+                        "version": "13.1.1"
+                    }
+                }
+            },
+            "stat-in-flight": {
+                "kind": "Panel",
+                "spec": {
+                    "data": {
+                        "kind": "QueryGroup",
+                        "spec": {
+                            "queries": [
+                                {
+                                    "kind": "PanelQuery",
+                                    "spec": {
+                                        "hidden": false,
+                                        "query": {
+                                            "datasource": {
+                                                "name": "PBFA97CFB590B2093"
+                                            },
+                                            "group": "prometheus",
+                                            "kind": "DataQuery",
+                                            "spec": {
+                                                "editorMode": "code",
+                                                "expr": "semroute_in_flight_requests",
+                                                "instant": true,
+                                                "legendFormat": "in-flight",
+                                                "range": false
+                                            },
+                                            "version": "v0"
+                                        },
+                                        "refId": "A"
+                                    }
+                                }
+                            ],
+                            "queryOptions": {},
+                            "transformations": []
+                        }
+                    },
+                    "description": "Concurrency/saturation signal — requests currently being processed, independent of throughput rate",
+                    "id": 19,
+                    "links": [],
+                    "title": "In-Flight Requests",
+                    "vizConfig": {
+                        "group": "stat",
+                        "kind": "VizConfig",
+                        "spec": {
+                            "fieldConfig": {
+                                "defaults": {
+                                    "color": { "mode": "thresholds" },
+                                    "thresholds": {
+                                        "mode": "absolute",
+                                        "steps": [
+                                            { "color": "green", "value": 0 },
+                                            { "color": "orange", "value": 20 },
+                                            { "color": "red", "value": 50 }
+                                        ]
+                                    },
+                                    "unit": "short"
+                                },
+                                "overrides": []
+                            },
+                            "options": {
+                                "colorMode": "value",
+                                "graphMode": "area",
+                                "justifyMode": "auto",
+                                "orientation": "auto",
+                                "reduceOptions": {
+                                    "calcs": ["lastNotNull"],
+                                    "fields": "",
+                                    "values": false
+                                },
+                                "textMode": "auto"
+                            }
+                        },
+                        "version": "13.1.1"
+                    }
+                }
+            },
+            "panel-complexity-score": {
+                "kind": "Panel",
+                "spec": {
+                    "data": {
+                        "kind": "QueryGroup",
+                        "spec": {
+                            "queries": [
+                                {
+                                    "kind": "PanelQuery",
+                                    "spec": {
+                                        "hidden": false,
+                                        "query": {
+                                            "datasource": {
+                                                "name": "PBFA97CFB590B2093"
+                                            },
+                                            "group": "prometheus",
+                                            "kind": "DataQuery",
+                                            "spec": {
+                                                "editorMode": "code",
+                                                "expr": "sum by (le) (increase(semroute_complexity_score_bucket[1h]))",
+                                                "format": "heatmap",
+                                                "legendFormat": "{{le}}",
+                                                "range": true
+                                            },
+                                            "version": "v0"
+                                        },
+                                        "refId": "A"
+                                    }
+                                }
+                            ],
+                            "queryOptions": {},
+                            "transformations": []
+                        }
+                    },
+                    "description": "Where computed complexity scores actually cluster — use this to sanity-check or retune the LOW/MEDIUM/HIGH thresholds in evaluate_complexity()",
+                    "id": 20,
+                    "links": [],
+                    "title": "Complexity Score Distribution (1h)",
+                    "vizConfig": {
+                        "group": "heatmap",
+                        "kind": "VizConfig",
+                        "spec": {
+                            "fieldConfig": {
+                                "defaults": {
+                                    "custom": {
+                                        "scaleDistribution": {
+                                            "type": "linear"
+                                        }
+                                    }
+                                },
+                                "overrides": []
+                            },
+                            "options": {
+                                "calculate": false,
+                                "color": {
+                                    "mode": "scheme",
+                                    "scheme": "Spectral",
+                                    "steps": 64
+                                },
+                                "yAxis": { "unit": "short" }
+                            }
+                        },
+                        "version": "13.1.1"
+                    }
+                }
+            },
+            "panel-stream-mix": {
+                "kind": "Panel",
+                "spec": {
+                    "data": {
+                        "kind": "QueryGroup",
+                        "spec": {
+                            "queries": [
+                                {
+                                    "kind": "PanelQuery",
+                                    "spec": {
+                                        "hidden": false,
+                                        "query": {
+                                            "datasource": {
+                                                "name": "PBFA97CFB590B2093"
+                                            },
+                                            "group": "prometheus",
+                                            "kind": "DataQuery",
+                                            "spec": {
+                                                "editorMode": "code",
+                                                "expr": "sum by (stream) (increase(semroute_stream_requests_total[1h]))",
+                                                "legendFormat": "stream={{stream}}",
+                                                "range": true
+                                            },
+                                            "version": "v0"
+                                        },
+                                        "refId": "A"
+                                    }
+                                }
+                            ],
+                            "queryOptions": {},
+                            "transformations": []
+                        }
+                    },
+                    "description": "Share of requests using streaming vs non-streaming responses",
+                    "id": 21,
+                    "links": [],
+                    "title": "Streaming vs Non-Streaming Mix (1h)",
+                    "vizConfig": {
+                        "group": "piechart",
+                        "kind": "VizConfig",
+                        "spec": {
+                            "fieldConfig": {
+                                "defaults": {
+                                    "color": { "mode": "palette-classic" }
+                                },
+                                "overrides": []
+                            },
+                            "options": {
+                                "legend": {
+                                    "displayMode": "list",
+                                    "placement": "right",
+                                    "showLegend": true
+                                },
+                                "pieType": "donut",
+                                "reduceOptions": {
+                                    "calcs": ["lastNotNull"],
+                                    "fields": "",
+                                    "values": false
+                                },
+                                "tooltip": { "mode": "single" }
+                            }
+                        },
+                        "version": "13.1.1"
+                    }
+                }
+            }
+        },
+        "layout": {
+            "kind": "GridLayout",
+            "spec": {
+                "items": [
+                    {
+                        "kind": "GridLayoutItem",
+                        "spec": {
+                            "element": {
+                                "kind": "ElementReference",
+                                "name": "stat-throughput"
+                            },
+                            "height": 4,
+                            "width": 6,
+                            "x": 0,
+                            "y": 0
+                        }
+                    },
+                    {
+                        "kind": "GridLayoutItem",
+                        "spec": {
+                            "element": {
+                                "kind": "ElementReference",
+                                "name": "stat-cache-hit-ratio"
+                            },
+                            "height": 4,
+                            "width": 6,
+                            "x": 6,
+                            "y": 0
+                        }
+                    },
+                    {
+                        "kind": "GridLayoutItem",
+                        "spec": {
+                            "element": {
+                                "kind": "ElementReference",
+                                "name": "stat-security-blocks"
+                            },
+                            "height": 4,
+                            "width": 6,
+                            "x": 12,
+                            "y": 0
+                        }
+                    },
+                    {
+                        "kind": "GridLayoutItem",
+                        "spec": {
+                            "element": {
+                                "kind": "ElementReference",
+                                "name": "stat-error-rate"
+                            },
+                            "height": 4,
+                            "width": 6,
+                            "x": 18,
+                            "y": 0
+                        }
+                    },
+
+                    {
+                        "kind": "GridLayoutItem",
+                        "spec": {
+                            "element": {
+                                "kind": "ElementReference",
+                                "name": "panel-throughput"
+                            },
+                            "height": 8,
+                            "width": 12,
+                            "x": 0,
+                            "y": 4
+                        }
+                    },
+                    {
+                        "kind": "GridLayoutItem",
+                        "spec": {
+                            "element": {
+                                "kind": "ElementReference",
+                                "name": "panel-latency"
+                            },
+                            "height": 8,
+                            "width": 12,
+                            "x": 12,
+                            "y": 4
+                        }
+                    },
+
+                    {
+                        "kind": "GridLayoutItem",
+                        "spec": {
+                            "element": {
+                                "kind": "ElementReference",
+                                "name": "panel-cache-hitsmiss"
+                            },
+                            "height": 8,
+                            "width": 8,
+                            "x": 0,
+                            "y": 12
+                        }
+                    },
+                    {
+                        "kind": "GridLayoutItem",
+                        "spec": {
+                            "element": {
+                                "kind": "ElementReference",
+                                "name": "panel-cache-ratio-trend"
+                            },
+                            "height": 8,
+                            "width": 8,
+                            "x": 8,
+                            "y": 12
+                        }
+                    },
+                    {
+                        "kind": "GridLayoutItem",
+                        "spec": {
+                            "element": {
+                                "kind": "ElementReference",
+                                "name": "panel-cache-pie"
+                            },
+                            "height": 8,
+                            "width": 8,
+                            "x": 16,
+                            "y": 12
+                        }
+                    },
+
+                    {
+                        "kind": "GridLayoutItem",
+                        "spec": {
+                            "element": {
+                                "kind": "ElementReference",
+                                "name": "panel-embedding-latency"
+                            },
+                            "height": 8,
+                            "width": 12,
+                            "x": 0,
+                            "y": 20
+                        }
+                    },
+                    {
+                        "kind": "GridLayoutItem",
+                        "spec": {
+                            "element": {
+                                "kind": "ElementReference",
+                                "name": "panel-routing-complexity"
+                            },
+                            "height": 8,
+                            "width": 12,
+                            "x": 12,
+                            "y": 20
+                        }
+                    },
+
+                    {
+                        "kind": "GridLayoutItem",
+                        "spec": {
+                            "element": {
+                                "kind": "ElementReference",
+                                "name": "panel-model-pie"
+                            },
+                            "height": 8,
+                            "width": 12,
+                            "x": 0,
+                            "y": 28
+                        }
+                    },
+                    {
+                        "kind": "GridLayoutItem",
+                        "spec": {
+                            "element": {
+                                "kind": "ElementReference",
+                                "name": "panel-complexity-bar"
+                            },
+                            "height": 8,
+                            "width": 12,
+                            "x": 12,
+                            "y": 28
+                        }
+                    },
+
+                    {
+                        "kind": "GridLayoutItem",
+                        "spec": {
+                            "element": {
+                                "kind": "ElementReference",
+                                "name": "panel-security-rate"
+                            },
+                            "height": 8,
+                            "width": 12,
+                            "x": 0,
+                            "y": 36
+                        }
+                    },
+                    {
+                        "kind": "GridLayoutItem",
+                        "spec": {
+                            "element": {
+                                "kind": "ElementReference",
+                                "name": "panel-security-threat-table"
+                            },
+                            "height": 8,
+                            "width": 12,
+                            "x": 12,
+                            "y": 36
+                        }
+                    },
+
+                    {
+                        "kind": "GridLayoutItem",
+                        "spec": {
+                            "element": {
+                                "kind": "ElementReference",
+                                "name": "panel-http-errors"
+                            },
+                            "height": 8,
+                            "width": 24,
+                            "x": 0,
+                            "y": 44
+                        }
+                    },
+
+                    {
+                        "kind": "GridLayoutItem",
+                        "spec": {
+                            "element": {
+                                "kind": "ElementReference",
+                                "name": "panel-upstream-latency"
+                            },
+                            "height": 8,
+                            "width": 10,
+                            "x": 0,
+                            "y": 52
+                        }
+                    },
+                    {
+                        "kind": "GridLayoutItem",
+                        "spec": {
+                            "element": {
+                                "kind": "ElementReference",
+                                "name": "panel-upstream-errors"
+                            },
+                            "height": 8,
+                            "width": 10,
+                            "x": 10,
+                            "y": 52
+                        }
+                    },
+                    {
+                        "kind": "GridLayoutItem",
+                        "spec": {
+                            "element": {
+                                "kind": "ElementReference",
+                                "name": "stat-in-flight"
+                            },
+                            "height": 8,
+                            "width": 4,
+                            "x": 20,
+                            "y": 52
+                        }
+                    },
+
+                    {
+                        "kind": "GridLayoutItem",
+                        "spec": {
+                            "element": {
+                                "kind": "ElementReference",
+                                "name": "panel-complexity-score"
+                            },
+                            "height": 8,
+                            "width": 12,
+                            "x": 0,
+                            "y": 60
+                        }
+                    },
+                    {
+                        "kind": "GridLayoutItem",
+                        "spec": {
+                            "element": {
+                                "kind": "ElementReference",
+                                "name": "panel-stream-mix"
+                            },
+                            "height": 8,
+                            "width": 12,
+                            "x": 12,
+                            "y": 60
+                        }
+                    }
+                ]
+            }
+        },
+        "links": [],
+        "liveNow": true,
+        "preferences": {
+            "layout": { "kind": "GridLayout", "spec": { "items": [] } }
+        },
+        "preload": false,
+        "tags": ["llm-proxy", "semroute"],
+        "timeSettings": {
+            "autoRefresh": "10s",
+            "autoRefreshIntervals": [
+                "5s",
+                "10s",
+                "30s",
+                "1m",
+                "5m",
+                "15m",
+                "30m",
+                "1h",
+                "2h",
+                "1d"
+            ],
+            "fiscalYearStartMonth": 0,
+            "from": "now-3h",
+            "hideTimepicker": false,
+            "timezone": "browser",
+            "to": "now"
+        },
+        "title": "LLM Proxy Observability — Full",
+        "variables": []
+    }
+}
