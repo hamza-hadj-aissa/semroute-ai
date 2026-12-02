@@ -18,8 +18,11 @@ from app.guardrails.scanner import scan_prompt
 from app.providers.ollama import call_local_model
 from app.router.complexity import evaluate_complexity
 from app.router.policy import ComplexityLevel
-from app.telemetry.metrics import (CACHE_HITS, CACHE_MISSES, EMBEDDING_LATENCY,
-                                   ROUTING_DECISIONS, SECURITY_BLOCKS)
+from app.telemetry.metrics import (CACHE_HITS, CACHE_MISSES, COMPLEXITY_SCORE,
+                                   EMBEDDING_LATENCY, IN_FLIGHT_REQUESTS,
+                                   LLM_REQUEST_ERRORS, LLM_REQUEST_LATENCY,
+                                   ROUTING_DECISIONS, SECURITY_BLOCKS,
+                                   STREAM_REQUESTS)
 
 router = APIRouter()
 
@@ -30,10 +33,19 @@ async def chat_completions(
     redis: Redis = Depends(get_redis),
     qdrant: AsyncQdrantClient = Depends(get_qdrant)
 ):
-    if not settings.GROQ_API_KEY:
-        raise HTTPException(
-            status_code=500, detail="GROQ_API_KEY is missing in .env")
+    IN_FLIGHT_REQUESTS.inc()
+    STREAM_REQUESTS.labels(stream=str(bool(request.stream)).lower()).inc()
+    try:
+        return await _handle_chat_completion(request, redis, qdrant)
+    finally:
+        IN_FLIGHT_REQUESTS.dec()
 
+
+async def _handle_chat_completion(
+    request: ChatCompletionRequest,
+    redis: Redis,
+    qdrant: AsyncQdrantClient,
+):
     last_message = request.messages[-1] if request.messages else ""
 
     if last_message:
@@ -75,6 +87,7 @@ async def chat_completions(
     # No cache hit, proceed to route based on complexity evaluation
     decision = evaluate_complexity(
         last_message.content if last_message else "")
+    COMPLEXITY_SCORE.observe(decision.score)
     print(
         f"Routing decision for prompt: {last_message.content if last_message else 'N/A'} - Level: {decision.level}, Score: {decision.score}, Reason: {decision.reason}")
 
@@ -87,7 +100,29 @@ async def chat_completions(
             destination_model=target_model
         ).inc()
 
-        response_obj = await call_local_model(request, target_model)
+        try:
+            with LLM_REQUEST_LATENCY.labels(provider="ollama").time():
+                response_obj = await call_local_model(request, target_model)
+        except httpx.HTTPStatusError as e:
+            LLM_REQUEST_ERRORS.labels(
+                provider="ollama",
+                status_code=str(e.response.status_code)
+            ).inc()
+            raise HTTPException(
+                status_code=502,
+                detail={
+                    "error": "Local model provider (Ollama) call failed.",
+                    "upstream_status": e.response.status_code,
+                    "upstream_body": e.response.text,
+                }
+            )
+        except httpx.RequestError as e:
+            LLM_REQUEST_ERRORS.labels(
+                provider="ollama", status_code="connection_error").inc()
+            raise HTTPException(
+                status_code=503,
+                detail={"error": f"Could not reach local model provider: {e}"}
+            )
 
         if last_message:
             await set_exact_cache(redis, last_message.content, response_obj)
@@ -102,9 +137,10 @@ async def chat_completions(
 
         return response_obj
 
+    target_model = settings.GROQ_DEFAULT_MODEL
     ROUTING_DECISIONS.labels(
         complexity_level=ComplexityLevel.HIGH.value,
-        destination_model=settings.GROQ_DEFAULT_MODEL
+        destination_model=target_model
     ).inc()
 
     payload = {
@@ -122,16 +158,17 @@ async def chat_completions(
         # Route to GROQ API for high complexity prompts
         async with httpx.AsyncClient() as client:
             try:
-                response = await client.post(
-                    f"{settings.GROQ_BASE_URL}/chat/completions",
-                    headers={
-                        "Authorization": f"Bearer {settings.GROQ_API_KEY}",
-                        "Content-Type": "application/json"
-                    },
-                    json=payload,
-                    timeout=settings.LLM_TIMEOUT
-                )
-                response.raise_for_status()
+                with LLM_REQUEST_LATENCY.labels(provider="groq").time():
+                    response = await client.post(
+                        f"{settings.GROQ_BASE_URL}/chat/completions",
+                        headers={
+                            "Authorization": f"Bearer {settings.GROQ_API_KEY}",
+                            "Content-Type": "application/json"
+                        },
+                        json=payload,
+                        timeout=settings.LLM_TIMEOUT
+                    )
+                    response.raise_for_status()
                 data = response.json()
 
                 response_obj = ChatCompletionResponse(
@@ -157,5 +194,16 @@ async def chat_completions(
 
                 return response_obj
             except httpx.HTTPStatusError as e:
+                LLM_REQUEST_ERRORS.labels(
+                    provider="groq",
+                    status_code=str(e.response.status_code)
+                ).inc()
                 raise HTTPException(
                     status_code=e.response.status_code, detail=e.response.text)
+            except httpx.RequestError as e:
+                LLM_REQUEST_ERRORS.labels(
+                    provider="groq", status_code="connection_error").inc()
+                raise HTTPException(
+                    status_code=503,
+                    detail={"error": f"Could not reach GROQ: {e}"}
+                )
